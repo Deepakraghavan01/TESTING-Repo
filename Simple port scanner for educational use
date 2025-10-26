@@ -1,0 +1,33 @@
+import socket
+import argparse
+
+def scan_port(host, port):
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(1)
+        result = sock.connect_ex((host, port))
+        if result == 0:
+            print(f"Port {port} is open")
+        else:
+            print(f"Port {port} is closed")
+        sock.close()
+    except socket.error as e:
+        print(f"Error scanning port {port}: {e}")
+
+def scan_ports(host, start_port, end_port):
+    for port in range(start_port, end_port + 1):
+        scan_port(host, port)
+def main():
+    parser = argparse.ArgumentParser(description="Simple Port Scanner")
+    parser.add_argument("-H", "--host", required=True, help="Host to scan")
+    parser.add_argument("-p", "--port", type=int, help="Single port to scan")
+    parser.add_argument("-r", "--range", nargs=2, type=int, help="Range of ports to scan (start end)")
+    args = parser.parse_args()
+  if args.port:
+        scan_port(args.host, args.port)
+    elif args.range:
+        scan_ports(args.host, args.range[0], args.range[1])
+    else:
+        print("Please specify a port or range of ports to scan")
+if __name__ == "__main__":
+    main()
